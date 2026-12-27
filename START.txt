@@ -1,0 +1,29 @@
+PALBerry014  ·  0.1.4  ·  BlackBerry Bold 9900 / OS 7.1
+
+无线安装
+用黑莓自带浏览器访问 https://palberry.berry-slug-3696.chatgpt.site/
+选 Install，确认显示 PALBerry014 并安装。勿单独运行 COD。
+建议先在旧版按 Q 退出。旧版可以保留，系统仍可能提示重启。
+以后在主界面按 U 可打开同一安装页。若提示 Press Q，按 Q 退出后再看浏览器。
+已装相同版本时无需再次安装。
+
+首次导入个人数据
+在内置设备存储中新建 PALBerry 文件夹，把自己的 DOS 资源 ZIP 存为
+Device / PALBerry / PAL_DOS.zip
+允许文件读写。在主界面按 I，等到出现 OK 和实际文件数量再按 M。
+ZIP OK 是启动自检。若已成功导入数据，可以先按 M，无需重复导入。
+无需 SD 卡。公版程序不含游戏内容、音乐或存档。
+M 打开地图或返回。WASD / 方向键平移，B 上一张，N 下一张。
+P 进入或离开帆船演示，A 测试性能，H 查看帮助，Q 退出。
+本版只提供地图浏览和性能测试，尚未实现角色、剧情、战斗、存读档。
+
+局域网备用安装和资源传输
+电脑和手机连接同一个可信的家庭 Wi-Fi，不需要 USB。
+电脑端先解压整个发布包，需 Python 3。Mac 在解压目录运行 bash Start.command。
+若出现文件选择窗口，选自己的游戏数据 ZIP，点取消则只共享程序。
+其他系统可运行 python3 serve.py 或 python3 serve.py --data "/path/to/your.zip"。
+手机在自带浏览器输入终端显示的完整 http 地址（包含端口和随机字符串）。
+点击 Install 安装程序。需要数据时点击 Download 并保存到上述目录。
+若自动选到 VPN 地址，可运行 python3 serve.py --bind 192.168.1.2 --data "/path/to/your.zip"
+将示例 IP 换成电脑的 Wi-Fi IPv4 地址。只允许来自家庭网络的访问。
+临时 HTTP 不加密，同网知道链接的人可以下载。传完按 Ctrl+C 停止，15 分钟后自动关闭。

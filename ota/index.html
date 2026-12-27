@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PALBerry · BlackBerry OS 7</title>
+<style>
+*{margin:0;padding:0}
+body{font:16px/1.55 "Helvetica Neue",Arial,sans-serif;background:#090f1c;color:#f2f3fc}
+main,header,footer{display:block}
+main{max-width:640px;margin:auto;padding:0 5% 25px}
+header{padding:24px 0 17px}
+h1{font-size:32px;letter-spacing:-1px;line-height:1.2}
+h1 span{color:#78e7ce}
+.os{float:right;font-size:14px;line-height:38px;color:#cdd7ea}
+.scene{height:0;padding-bottom:62.5%;overflow:hidden;background:#26243e}
+.scene img{width:100%;display:block;margin-top:-6.25%}
+.install{display:block;text-decoration:none;background:#ffe6a7;color:#171d31;text-align:center;font-weight:bold;font-size:19px;padding:14px 8px}
+.install:hover,.install:focus{background:#fff4cf}
+.detail{padding:12px 0 19px;font-size:14px;color:#b8c6dd}
+.detail span{float:right}
+h2{font-size:19px;margin:0 0 9px}
+p{color:#c1cde2;margin:7px 0}
+code,kbd{font:16px monospace;color:#8eedd6}
+kbd{font-weight:bold}
+a{color:#88e8d7}
+footer{border-top:1px solid #273349;margin-top:24px;padding:15px 0}
+footer a{margin-right:18px;font-size:15px}
+@media (max-height:560px){header{padding:8px 0}.scene{padding-bottom:31%}.scene img{margin-top:-23%}.install{padding:9px 0}.detail{padding:6px 0 12px}}
+@media (max-width:440px){h1{font-size:26px}.os{line-height:32px}.detail span{float:none;display:block}}
+</style>
+</head>
+<body>
+<main>
+<header><div class="os">BlackBerry OS 7</div><h1>PAL<span>Berry</span></h1></header>
+<div class="scene"><img src="lanterns.png" width="640" alt="PALBerry 自制的月夜行舟测试场景"></div>
+<a class="install" href="@MODULE@.jad">安装 @MODULE@ &nbsp; / &nbsp; Install</a>
+<div class="detail"><span>Bold 9900 &nbsp;·&nbsp; 640 × 480</span>v@VERSION@ &nbsp;·&nbsp; @SIZE@ KiB &nbsp;·&nbsp; JAD / COD</div>
+<h2>DOS 地图浏览测试版</h2>
+<p>用黑莓自带浏览器点击安装，确认应用名为 @MODULE@。安装包不含游戏资源。按 <kbd>P</kbd> 可先试运行帆船演示。</p>
+<p>首次使用时，在手机内置存储新建 <code>PALBerry</code> 文件夹，放入自备的 <code>PAL_DOS.zip</code>。在主界面按 <kbd>I</kbd> 导入，完成后按 <kbd>M</kbd> 打开地图。</p>
+<p><kbd>WASD</kbd> 移动视角，<kbd>B</kbd> 和 <kbd>N</kbd> 切换地图，<kbd>M</kbd> 返回。以后按 <kbd>U</kbd> 可再次打开此安装页。</p>
+<footer><a href="https://github.com/ZhouYou528/PALBerry">GitHub 源码</a><a href="https://github.com/ZhouYou528/PALBerry/releases/latest">Wi-Fi 离线包</a></footer>
+</main>
+</body>
+</html>
