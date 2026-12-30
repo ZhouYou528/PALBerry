@@ -1,13 +1,27 @@
 # PALBerry · BlackBerry OS 7
 
-[无线安装 0.1.4](https://palberry.berry-slug-3696.chatgpt.site/) · [直接打开 JAD](https://palberry.berry-slug-3696.chatgpt.site/latest.jad) · [下载 Wi-Fi 工具及安装包](https://github.com/ZhouYou528/PALBerry/releases/latest) · [操作说明](START.txt)
+[当前 OTA 安装页](https://palberry.berry-slug-3696.chatgpt.site/) · [直接打开 JAD](https://palberry.berry-slug-3696.chatgpt.site/latest.jad) · [Wi-Fi 安装工具](https://palberry.berry-slug-3696.chatgpt.site/PALBerry-WiFi.zip) · [操作说明](START.txt)
 
-PALBerry 是面向 BlackBerry Bold 9900 的 Java ME 实验项目。0.1.4 能从个人 DOS 版数据加载地图，在 640×480 屏幕上以 2 倍像素显示 320×200 视口。当前支持地图浏览和性能测试，角色移动、事件、战斗和存读档尚未实现。
+## 游戏数据包放在哪里？
 
-## 在 9900 上安装
+**黑莓内置存储路径**　`Device/PALBerry/PAL_DOS.zip`
 
-1. 用手机自带浏览器打开无线安装页，选 Install，核对应用名 PALBerry014。以后在程序主界面按 **U** 可回到安装页。系统如要求先退出，按 **Q**。安装仍由用户在系统界面确认。
-2. 只想试运行可按 **P**。浏览地图需要自行准备 DOS 版资源。把 ZIP 存到手机内置设备存储的 `PALBerry/PAL_DOS.zip`，允许应用访问文件。无需 SD 卡。
+1. 在黑莓上打开 **文件 → 文件夹 → 设备**（Files → File Folders → Device）。选择内置存储，避开 Media Card（存储卡）和 Documents（文档）。
+2. 在 Device 下直接新建 `PALBerry` 文件夹，已有就直接打开。将自备的 DOS 游戏数据包原样复制进去，文件名为 `PAL_DOS.zip`。**不要解压**，也不要多套一层文件夹或存成 `PAL_DOS.zip.zip`。
+3. 在当前 OTA 版启动器按 **G** 直接进入游戏，出现文件权限提示时允许读取。需要核对数据包时，在启动游戏前按 **H → C → C**（高级功能 → 资源管理 → 检查资源包）。正常游玩无需先导入。
+
+程序读取的完整地址为 `file:///store/home/user/PALBerry/PAL_DOS.zip`。安装包不含游戏数据。更新应用时保留原数据包。
+
+## 仓库中的旧版 0.1.4
+
+下文记录本分支的 PALBerry014 地图测试版。旧版与当前 OTA 版使用相同的数据包路径，按键和支持的功能不同。
+
+PALBerry 是面向 BlackBerry Bold 9900 的 Java ME 实验项目。0.1.4 能从个人 DOS 版数据加载地图，在 640×480 屏幕上以 2 倍像素显示 320×200 视口。0.1.4 支持地图浏览和性能测试，角色移动、事件、战斗和存读档尚未实现。
+
+### 0.1.4 地图测试版操作
+
+1. 若使用 [GitHub 历史发布包](https://github.com/ZhouYou528/PALBerry/releases)，先核对应用名为 PALBerry014。若已从当前 OTA 安装页安装 PALBerry，请按上方步骤操作。
+2. 只想试运行可按 **P**。浏览地图需要自行准备 DOS 版资源。把 ZIP 存到手机内置设备存储的 `Device/PALBerry/PAL_DOS.zip`，允许应用访问文件。无需 SD 卡。
 3. 首次按 **I** 导入，等到显示 OK 和文件数。已有成功导入的 Data 目录时直接按 **M**，程序会尝试打开编号最高且含 READY.TXT 的目录。
 4. **WASD** 或方向键移动视角，**B / N** 切换上一张和下一张，**M** 返回。**H** 帮助，**Q** 退出。
 
@@ -103,7 +117,7 @@ python3 tests/peers.py /path/to/old/PALBerry.jad dist/PALBerry014/PALBerry014.ja
 
 ## 压缩包导入
 
-手动按 I 才读取 file:///store/home/user/PALBerry/PAL_DOS.zip。允许上层目录和大小写差异。项目只按固定名称创建普通文件，不会执行或复制 ZIP 里的 EXE。必需的测试文件见 Bundle.DOS 的前 15 项。可选项包括声音和字库文件。当前不导入 .bin 光盘镜像、原有个人存档及不在列表中的文件。请单独备份已有存档。
+0.1.4 地图测试版手动按 I 才读取 `file:///store/home/user/PALBerry/PAL_DOS.zip`。ZIP 内的资源允许有上层目录和文件名大小写差异。项目只按固定名称创建普通文件，不会执行或复制 ZIP 里的 EXE。必需的测试文件见 Bundle.DOS 的前 15 项。可选项包括声音和字库文件。当前不导入 .bin 光盘镜像、原有个人存档及不在列表中的文件。请单独备份已有存档。
 
 - 只接受经典单卷 ZIP，采用 Store 或 Deflate。输入上限 512 MiB、单个选中文件上限 32 MiB、选中数据总上限 64 MiB、目录项最多 2048 个。
 - 对照本地文件头和中央目录，校验所选条目的 CRC-32 和 MKF 偏移表，拒绝重复、异常路径及多个候选目录。表长、末尾偏移和条目清单均为本版的测试假设，个别发行版可能不同。
