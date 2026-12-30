@@ -1,15 +1,24 @@
-PALBerry014  ·  0.1.4  ·  BlackBerry Bold 9900 / OS 7.1
+PALBerry · BlackBerry OS 7
 
-无线安装
-用黑莓自带浏览器访问 https://palberry.berry-slug-3696.chatgpt.site/
-选 Install，确认显示 PALBerry014 并安装。勿单独运行 COD。
-建议先在旧版按 Q 退出。旧版可以保留，系统仍可能提示重启。
-以后在主界面按 U 可打开同一安装页。若提示 Press Q，按 Q 退出后再看浏览器。
-已装相同版本时无需再次安装。
+游戏数据包放置位置
+Device/PALBerry/PAL_DOS.zip
+
+文件 → 文件夹 → 设备（Files → File Folders → Device），选择内置存储。
+在 Device 下新建或打开 PALBerry 文件夹，直接放入自备的 PAL_DOS.zip。
+请勿解压、重复添加 .zip 或再套一层文件夹。请勿放入存储卡或 Documents。
+程序读取的完整地址为 file:///store/home/user/PALBerry/PAL_DOS.zip
+当前 OTA 版按 G 直接进入游戏。检查数据包请在启动游戏前按 H → C → C。
+
+当前 OTA 安装页
+https://palberry.berry-slug-3696.chatgpt.site/
+当前 OTA 版应用名为 PALBerry。允许访问文件，更新时保留原数据包和存档。
+
+以下为旧版 0.1.4 地图测试版说明，仅适用于 PALBerry014。
+PALBerry014  ·  0.1.4  ·  BlackBerry Bold 9900 / OS 7.1
 
 首次导入个人数据
 在内置设备存储中新建 PALBerry 文件夹，把自己的 DOS 资源 ZIP 存为
-Device / PALBerry / PAL_DOS.zip
+Device/PALBerry/PAL_DOS.zip
 允许文件读写。在主界面按 I，等到出现 OK 和实际文件数量再按 M。
 ZIP OK 是启动自检。若已成功导入数据，可以先按 M，无需重复导入。
 无需 SD 卡。公版程序不含游戏内容、音乐或存档。
