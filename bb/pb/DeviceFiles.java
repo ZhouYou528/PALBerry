@@ -8,8 +8,8 @@ import javax.microedition.io.file.FileConnection;
  * is usable only after a verified pass writes its READY.TXT marker.
  */
 final class DeviceFiles implements Bundle.Store {
-    static final String ROOT="file:///store/home/user/PALBerry/";
-    private static final String ZIP=ROOT+"PAL_DOS.zip";
+    static final String ROOT="file:///store/home/user/"+Dashboard.DATA_FOLDER;
+    static final String ZIP=ROOT+Dashboard.DATA_NAME;
     private final Bench bench;
     private FileConnection input, output;
     private String dir,folder;
@@ -25,14 +25,14 @@ final class DeviceFiles implements Bundle.Store {
     private static void close(FileConnection f){
         if(f!=null) try{f.close();}catch(Exception ignored){}
     }
-    private static void mkdir(String path,boolean fresh) throws IOException {
+    static void mkdir(String path,boolean fresh) throws IOException {
         FileConnection f=file(path,Connector.READ_WRITE);
         try{
             if(!f.exists()) f.mkdir();
             else if(fresh || !f.isDirectory()) throw new IOException("Folder in use");
         }finally{close(f);}
     }
-    private static String freeName(String base,String suffix)throws IOException{
+    static String freeName(String base,String suffix)throws IOException{
         for(int i=1;i<=999;i++){
             String s=base+i+suffix;
             FileConnection f=file(ROOT+s,Connector.READ);
@@ -63,7 +63,7 @@ final class DeviceFiles implements Bundle.Store {
     String load()throws IOException{
         input=file(ZIP,Connector.READ);
         try {
-            if(!input.exists()) throw new IOException("Need Device / PALBerry / PAL_DOS.zip");
+            if(!input.exists()) throw new IOException(Dashboard.DATA_PATH);
             Bundle bundle=new Bundle(this,false);
             bundle.run();
             return "OK  "+bundle.files()+" files  /  "+(bundle.bytes()/1024)+" KiB  /  "+folder;

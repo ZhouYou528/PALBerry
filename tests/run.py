@@ -29,7 +29,7 @@ def writecases(root):
     put('pass-deflate',pack(f))
     put('pass-descriptors',pack(f,stream=True))
     put('pass-utf8',pack({n.lower():v for n,v in f.items()},prefix='测试目录/'))
-    put('pass-extra',pack(dict(f,**{'MUS.MKF':mkf(b'optional'),'SKIP.BIN':b'ignore'})))
+    put('pass-extra',pack(dict(f,**{'VOC.MKF':mkf(b'optional'),'SKIP.BIN':b'ignore'})))
     put('pass-long-table',pack(dict(f,**{'GOP.MKF':struct.pack('<I',40000)*10000})))
     put('pass-uncompressed-blocks',pack(f,level=0))
     rnd=random.Random(5)
@@ -86,16 +86,22 @@ def checkdist():
     assert jad['MIDlet-Name']==jad['RIM-COD-Module-Name']==MODULE
     assert jad['MIDlet-1']==MODULE+',/'+ICON+','+PACKAGE+'.PALBerry'
     assert bytes.fromhex(jad['RIM-COD-SHA1'])==hashlib.sha1((DIST/jad['RIM-COD-URL']).read_bytes()).digest()
-    assert jad['RIM-COD-Module-Dependencies']=='net_rim_cldc'
+    for i in range(sum(k.startswith('RIM-COD-URL') for k in jad)):
+        tail='-'+str(i) if i else ''
+        assert jad['RIM-COD-URL'+tail]==MODULE+tail+'.cod'
+        body=(DIST/(MODULE+tail+'.cod')).read_bytes()
+        assert len(body)==int(jad['RIM-COD-Size'+tail]) and hashlib.sha1(body).digest()==bytes.fromhex(jad['RIM-COD-SHA1'+tail])
+    assert set(jad['RIM-COD-Module-Dependencies'].split(','))=={'net_rim_cldc','net_rim_networkapi'}
     with zipfile.ZipFile(jar) as z:
         assert z.testzip()==None and PACKAGE+'/PALBerry.class' in z.namelist()
-        assert {PROBE,ICON}<=set(z.namelist())
+        assert {PROBE,ICON,"labels.mask","title.png"}<=set(z.namelist())
+        assert z.read(ICON)==Path('ui/sword.png').read_bytes() and z.read('title.png')==Path('ui/title.png').read_bytes()
         manifest=z.read('META-INF/MANIFEST.MF').decode().replace('\r\n ','')
         mf=dict(line.split(': ',1) for line in manifest.splitlines() if ': ' in line)
         for k in ['MIDlet-Version','MIDlet-Name','MIDlet-Vendor','MIDlet-1','MIDlet-Icon','MIDlet-Permissions-Opt']:
             assert jad[k]==mf[k],k
         for n in z.namelist():
-            if n in ['META-INF/MANIFEST.MF',PROBE,ICON]:continue
+            if n in ['META-INF/MANIFEST.MF',PROBE,ICON,'labels.mask','title.png',PACKAGE+'.roots',PACKAGE+'.txt']:continue
             assert n.startswith(PACKAGE+'/') and n.endswith('.class')
             assert b'pb/' not in z.read(n), n
     print("OK  matching JAD, COD, manifest, class paths, launcher icon, private resources:",MODULE,flush=True)

@@ -37,7 +37,8 @@ public final class Scene {
                 ridge[i+step/2]=m+(((seed>>>24)-126)*(Math.min(step,128)+14)>>9);
             }
     }
-    public void render(int tick){
+    public void render(int tick){render(tick,true);}
+    void render(int tick,boolean calibrate){
         System.arraycopy(sky,0,pixels,0,sky.length);
         for(int layer=0;layer<4;layer++){
             int shift=(tick>>(3-layer))+layer*131;
@@ -67,6 +68,7 @@ public final class Scene {
             int start=160+edge/2+ridge[(tick*2+x)&511]/3;
             for(int y=start;y<H;y++) pixels[y*W+x]=(byte)204;
         }
+        if(!calibrate)return;
         for(int n=0;n<4;n++) for(int i=0;i<7;i++){
             int sx=n%2==0?1:-1, sy=n<2?W:-W;
             int corner=(n%2==0?0:W-1)+(n<2?0:W*(H-1));

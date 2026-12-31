@@ -8,148 +8,153 @@ public final class MapData {
     private static void need(boolean ok) throws IOException {
         if(!ok)throw new IOException("Bad DOS map data");
     }
-    private static int word(byte[] b,int i){
+    static int word(byte[] b,int i){
         return (b[i]&255)|((b[i+1]&255)<<8);
     }
-    private static int integer(byte[] b,int i){return word(b,i)|(word(b,i+2)<<16);}
-    private static void advance(InputStream s,int n)throws IOException{
-        while(n>0){
-            int d=(int)s.skip(n);
-            if(d<=0){need(s.read()>=0);d=1;}
-            n-=d;
-        }
-    }
+    static int integer(byte[] b,int i){return word(b,i)|(word(b,i+2)<<16);}
     private static void read(InputStream s,byte[] b, int count)throws IOException{
         int p=0;
         while(p<count){int n=s.read(b,p,count-p);need(n>0);p+=n;}
     }
-    public static byte[] chunk(InputStream s,int id,long size)throws IOException{
-        byte[] header=new byte[8];
-        read(s,header,4);
-        int table=integer(header,0);
-        need(id>=0 && id<8192 && (table&3)==0 && id*4+8<=table && table<=size);
-        int from=table;
-        if(id>0){
-            advance(s,id*4-4);read(s,header,4);from=integer(header,0);
-        }
-        read(s,header,4);
-        int end=integer(header,0);
-        need(from>=table && end>from && end<=size && end-from<=262144);
-        int pos=id*4+8;
-        need(from>=pos);
-        advance(s,from-pos);
-        byte[] out=new byte[end-from];read(s,out,out.length);
-        return out;
+    /** Read sequentially into one array per MKF entry. Keep empty IDs as null.
+     * Validate the entire index before allocating the compressed payloads. */
+    public static byte[][] archive(InputStream s,long size,int limit)throws IOException{
+        return archive(s,size,limit,null);
     }
-    private static final class Bits {
-        private final byte[] bytes;
-        private int pos,stop,buffer,remaining;
-        Bits(byte[] b){bytes=b;}
-        void start(int a,int z){pos=a;stop=z;remaining=0;buffer=0;}
-        int take(int n)throws IOException{
-            need(n>=0 && n<=16);
-            if(n>remaining){
-                need(pos+2<=stop);
-                buffer=(buffer<<16)|word(bytes,pos);
-                pos+=2;remaining+=16;
-            }
-            remaining-=n;
-            return (buffer>>>remaining)&((1<<n)-1);
-        }
-        int run(int header)throws IOException{
-            if(take(1)==1)return bytes[header+22]&255;
-            int tag=take(2);
-            return tag==0?bytes[header+23]&255:take(bytes[header+18+tag]&255);
-        }
+    // Keep a sparse index when the consumer only needs a subset of the archive.
+    static byte[][] archive(InputStream s,long size,int limit,boolean[] keep)throws IOException{
+        return archive(s,size,limit,keep,null);
     }
-    public static byte[] unpack(byte[] b)throws IOException{
-        need(b.length>=16 && integer(b,0)==0x315f4a59 && integer(b,4)==65536);
-        int size=integer(b,8),blocks=word(b,12),nodes=(b[15]&255)*2;
-        int data=16+nodes+2*((nodes+15)/16);
-        need(size>=data && size<=b.length && blocks>=1 && blocks<=256);
-        Bits in=new Bits(b);
-        in.start(16+nodes,data);
-        // Negative entries encode literals. Other entries point to sibling pairs.
-        int[] tree=new int[nodes];
-        for(int i=0;i<nodes;i++){
-            int v=b[i+16]&255;
-            tree[i]=in.take(1)==0?~v:2*v;
-            need(tree[i]<nodes);
+    static byte[][] archive(InputStream s,long size,int limit,boolean[] keep,TilePool pool)throws IOException{
+        need(size>=8 && size<=limit);
+        byte[] word=new byte[4];
+        read(s,word,4);
+        int first=integer(word,0);
+        need(first>=8 && first<=size && (first&3)==0 && first<=4*1025);
+        int count=first/4-1,offset=first;
+        int[] lengths=new int[count];
+        for(int i=0;i<count;i++){
+            read(s,word,4);
+            int end=integer(word,0);
+            need(end>=offset && end<=size && end-offset<=524288);
+            lengths[i]=end-offset;
+            offset=end;
         }
-        byte[] out=new byte[65536];
-        int p=0;
-        for(int part=0;part<blocks;part++){
-            int h=data;
-            need(h+4<=size);
-            int len=word(b,h),used=word(b,h+2),target=p+len;
-            need(len>0 && target<=out.length);
-            if(used==0){
-                data=h+4+len;need(data<=size);
-                System.arraycopy(b,h+4,out,p,len);p=target;
+        need(offset==size);
+        byte[][] entries=new byte[count][];
+        byte[] discard=null;
+        for(int i=0;i<count;i++){
+            if(lengths[i]==0)continue;
+            if(keep!=null && (i>=keep.length || !keep[i])){
+                if(discard==null)discard=new byte[4096];
+                int left=lengths[i];
+                while(left>0){
+                    int n=Math.min(left,discard.length);read(s,discard,n);left-=n;
+                }
                 continue;
             }
-            data=h+used;
-            need(used>24 && data<=size && nodes>=2);
-            in.start(h+24,data);
-            boolean literal=true;
-            while(p<target){
-                int runs=in.run(h);
-                need(runs>0 && runs<=target-p);
-                for(int i=0;i<runs;i++){
-                    if(literal){
-                        int v=0,limit=nodes;
-                        while(v>=0){need(limit-->0);v=tree[v+in.take(1)];}
-                        out[p++]=(byte)~v;
-                    }else{
-                        int tag=in.take(2);
-                        int length=tag!=0 && in.take(1)!=0 ? in.take(b[h+15+tag]&255) : word(b,h+4+2*tag);
-                        int back=in.take(b[h+12+in.take(2)]&255);
-                        need(back>0 && back<=p && length>0 && length<=target-p);
-                        for(int j=0;j<length;j++){out[p]=out[p-back];p++;}
-                    }
-                }
-                literal=!literal;
-            }
+            entries[i]=new byte[lengths[i]];
+            read(s,entries[i],lengths[i]);
+            if(pool!=null)entries[i]=pool.store(i,entries[i]);
         }
-        need(p==out.length);
-        return out;
+        if(pool!=null)pool.finish();
+        return entries;
+    }
+    public static byte[] unpack(byte[] b)throws IOException{
+        need(b!=null && b.length>=16 && integer(b,4)==65536);
+        return Yj1Codec.INSTANCE.decode(b);
     }
     private final byte[] tiles,atlas;
-    private final int[] palette=new int[256];
+    private final int[] palette;
     public final int frames;
     public MapData(byte[] map,byte[] gop,byte[] pat)throws IOException{
-        tiles=unpack(map);atlas=gop;
+        this(map,gop,pat,Yj1Codec.INSTANCE);
+    }
+    MapData(byte[] map,byte[] gop,byte[] pat,ChunkCodec codec)throws IOException{
+        tiles=codec.decode(map);need(tiles.length==65536);atlas=gop;
         need(gop.length>=4 && pat.length>=768);
         frames=word(gop,0)-1;
         need(frames>0 && frames<=512 && (frames+1)*2<=gop.length);
+        palette=colors(pat);
+    }
+    static int[] colors(byte[] pat)throws IOException{
+        need(pat!=null && pat.length>=768);
+        int[] palette=new int[256];
         for(int i=0;i<256;i++)palette[i]=0xff000000|((pat[i*3]&63)<<18)
             |((pat[i*3+1]&63)<<10)|((pat[i*3+2]&63)<<2);
+        return palette;
+    }
+    int color(int n){return palette[n];}
+    void palette(byte[] data,boolean night)throws IOException{
+        need(data.length>=768);
+        int offset=night && data.length>=1536?768:0;
+        for(int i=0;i<256;i++){
+            int p=offset+i*3;
+            palette[i]=0xff000000|((data[p]&63)<<18)|((data[p+1]&63)<<10)|((data[p+2]&63)<<2);
+        }
     }
     public int tile(int x,int y,int half,int plane){
         if(x<0||x>=64||y<0||y>=128)return -1;
         int bits=word(tiles,y*512+x*8+half*4+plane*2);
         return (bits&255)+((bits&4096)>>4)-plane;
     }
-    public int[] bitmap(int frame)throws IOException{
+    public boolean blocked(int x,int y){
+        if(x<0 || x>=2048 || y<0 || y>=2048 || (x&15)!=0 || (y&7)!=0 ||
+            ((x>>4)&1)!=((y>>3)&1))return true;
+        return (word(tiles,(y>>4)*512+(x>>4)*4)&8192)!=0;
+    }
+    public int height(int col,int row,int plane){
+        if(col<0||col>=64||row<0||row>=256)return 0;
+        return (tiles[(row>>1)*512+col*8+(row&1)*4+plane*2+1]&15);
+    }
+    public int[] bitmap(int frame)throws IOException{return bitmap(frame,null);}
+    int[] bitmap(int frame,int[] scratch)throws IOException{
         need(frame>=0 && frame<frames);
         int a=2*word(atlas,2*frame),z=2*word(atlas,2*frame+2);
         if(z==0 && frame==frames-1)z=atlas.length;
-        need(a>=2*(frames+1) && z<=atlas.length && a+4<=z);
-        if(integer(atlas,a)==2)a+=4;
+        need(a>=2*(frames+1));
+        return pixels(atlas,a,z,32,16,false,palette,scratch);
+    }
+    // Index 0 in a map or picture is a real palette color. Only RLE skips are transparent.
+    static int start(byte[] b,int a,int z)throws IOException{
+        need(a>=0 && z<=b.length && a+4<=z);
+        if(integer(b,a)==2)a+=4;
         need(a+4<=z);
-        int w=word(atlas,a),h=word(atlas,a+2);a+=4;
-        need(w>0 && w<=32 && h>0 && h<=16);
-        int[] dst=new int[64*32];
+        return a;
+    }
+    int[] pixels(byte[] b,int a,int z,int maxW,int maxH,boolean trim)throws IOException{
+        return pixels(b,a,z,maxW,maxH,trim,palette);
+    }
+    static int[] pixels(byte[] b,int a,int z,int maxW,int maxH,boolean trim,int[] palette)throws IOException{
+        return pixels(b,a,z,maxW,maxH,trim,palette,null);
+    }
+    private static int[] pixels(byte[] b,int a,int z,int maxW,int maxH,boolean trim,int[] palette,int[] dst)throws IOException{
+        a=start(b,a,z);
+        int w=word(b,a),h=word(b,a+2);a+=4;
+        need(w>0 && w<=maxW && h>0 && h<=maxH);
+        int stride=2*(trim?w:maxW);
+        int length=stride*2*(trim?h:maxH);
+        if(dst==null)dst=new int[length];
+        else{
+            need(dst.length==length);
+            // Skipped RLE pixels and short tile rows must stay transparent.
+            for(int i=0;i<length;i++)dst[i]=0;
+        }
         int end=w*h,at=0;
         while(at<end){
             need(a<z);
-            int op=atlas[a++]&255;
+            int op=b[a++]&255;
             if(op>=128 && op<=128+w){at+=op-128;need(at<=end);}
             else{
                 need(a+op<=z && at+op<=end);
-                for(int k=0;k<op;k++){
-                    int pos=at/w*128+at%w*2,c=palette[atlas[a++]&255];
-                    dst[pos]=dst[pos+1]=dst[pos+64]=dst[pos+65]=c;at++;
+                while(op>0){
+                    int x=at%w,n=Math.min(w-x,op),pos=(at/w*stride+x)*2;
+                    at+=n;op-=n;
+                    while(n-->0){
+                        int c=palette[b[a++]&255];
+                        dst[pos]=dst[pos+1]=dst[pos+stride]=dst[pos+stride+1]=c;
+                        pos+=2;
+                    }
                 }
             }
         }

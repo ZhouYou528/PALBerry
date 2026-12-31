@@ -40,7 +40,36 @@ public final class CoreTest implements Bundle.Store {
             System.out.println("OK  "+name+"  rejected / "+ex);
         }
     }
+    private static void badIndex(byte[] data,int size,int limit)throws IOException{
+        try{
+            MapData.archive(new ByteArrayInputStream(data),size,limit);
+            throw new AssertionError("Invalid MKF accepted");
+        }catch(IOException expected){}
+    }
+    private static void archiveTest()throws IOException{
+        byte[] input={16,0,0,0,16,0,0,0,19,0,0,0,21,0,0,0,11,12,13,21,22};
+        ByteArrayInputStream in=new ByteArrayInputStream(input){
+            public synchronized int read(byte[] b,int off,int len){
+                return super.read(b,off,Math.min(len,2));
+            }
+        };
+        byte[][] data=MapData.archive(in,input.length,1024);
+        check(in.available()==0 && data.length==3 && data[0]==null,"index");
+        check(data[1].length==3 && data[1][2]==13 && data[2][0]==21,"cached chunks");
+        check(java.util.Arrays.equals(data[2],new byte[]{21,22}),"last payload");
+        badIndex(input,21,20);
+        badIndex(input,20,21);
+        badIndex(input,22,22);
+        badIndex(java.util.Arrays.copyOf(input,19),21,21);
+        for(int[] change:new int[][]{{0,15},{4,12},{8,22},{8,-1},{12,20}}){
+            byte[] bad=input.clone();
+            bad[change[0]]=(byte)change[1];
+            badIndex(bad,21,21);
+        }
+        System.out.println("OK  MKF cache, short reads, empty chunks, limits and rejected indexes");
+    }
     public static void main(String[] args)throws Exception{
+        archiveTest();
         int tries=0;
         for(int x=-900;x<900;x+=3)for(int n=0;n<3000;n+=181){
             check(Kernel.translatedRun(x,n)==Kernel.javaRun(x,n),"translated C");

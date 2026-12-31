@@ -14,8 +14,8 @@ public class Emu {
     static Path base=Path.of(System.getProperty("user.home")).toAbsolutePath();
     static void snap(String filename) throws Exception {
         J2SEMutableImage img=(J2SEMutableImage)DeviceFactory.getDevice().getDeviceDisplay().getDisplayImage();
-        BufferedImage shot=new BufferedImage(img.getWidth(),img.getHeight(),BufferedImage.TYPE_INT_RGB);
-        shot.getGraphics().drawImage(img.getImage(),0,0,null);
+        // Capture the existing J2SE framebuffer, without an extra full-screen RGB buffer.
+        BufferedImage shot=(BufferedImage)img.getImage();
         ImageIO.write(shot,"png",base.resolve(filename+".png").toFile());
         System.out.println("Frame: "+filename+" "+img.getWidth()+"x"+img.getHeight());
     }
@@ -39,11 +39,11 @@ public class Emu {
         display=m.getDisplayAccess();
         snap("start");
         pb.PixelTest.run();
-        key('p');key('w');key('d');snap("sail");
+        key('h');snap("more");key('p');key('w');key('d');snap("sail");
         key('f');snap("fleet");key(' ');key('s');key('a');snap("local");
         m.pauseApp();Thread.sleep(230);m.startApp();Thread.sleep(350);
         snap("resumed");key('p');
-        key('b'); Thread.sleep(1800);
+        key('h');key('b'); Thread.sleep(1800);
         snap("cpu");
         key('s'); snap("internal");
         if(!Files.isRegularFile(card.resolve("Report2.txt")))throw new IOException("No first report");
@@ -53,7 +53,7 @@ public class Emu {
         Files.copy(base.resolve("bad.zip"),card.resolve("PAL_DOS.zip"),StandardCopyOption.REPLACE_EXISTING);
         key('i');Thread.sleep(600);snap("error");
         key('h');snap("help");key('h');
-        key(' '); key('f');Thread.sleep(1300);snap("one");
+        key('h');key('v');key(' '); key('f');Thread.sleep(1300);snap("one");
         m.pauseApp();Thread.sleep(250);m.startApp();Thread.sleep(1400);
         System.out.println("after pause: "+display.getCurrent()+" "+display.getCurrent().isShown());
         key('s');Thread.sleep(600);snap("after");

@@ -52,3 +52,4 @@ ota/release/
 *.log
 Data[0-9]*/
 Report[0-9]*.txt
+!net/roots.bin

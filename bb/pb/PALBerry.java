@@ -12,5 +12,6 @@ public final class PALBerry extends MIDlet {
     }
     public void pauseApp(){if(bench!=null)bench.activate(false);}
     public void destroyApp(boolean unconditional){if(bench!=null)bench.stopNow();}
+    boolean foreground(){return bench!=null && bench.foreground();}
     void exit(){destroyApp(true);notifyDestroyed();}
 }

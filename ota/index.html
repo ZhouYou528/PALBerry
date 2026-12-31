@@ -22,9 +22,10 @@ h1 span{color:#78e7ce}
 h2{font-size:19px;margin:0 0 9px}
 p{color:#c1cde2;margin:7px 0}
 code,kbd{font:16px monospace;color:#8eedd6}
+code{overflow-wrap:anywhere}
 kbd{font-weight:bold}
 a{color:#88e8d7}
-footer{border-top:1px solid #273349;margin-top:24px;padding:15px 0}
+pre{background:#19263e;padding:10px;font-size:15px;white-space:pre-wrap;overflow-wrap:anywhere;word-wrap:break-word}details{margin-top:18px}summary{color:#8eedd6;cursor:pointer}footer{border-top:1px solid #273349;margin-top:24px;padding:15px 0}
 footer a{margin-right:18px;font-size:15px}
 @media (max-height:560px){header{padding:8px 0}.scene{padding-bottom:31%}.scene img{margin-top:-23%}.install{padding:9px 0}.detail{padding:6px 0 12px}}
 @media (max-width:440px){h1{font-size:26px}.os{line-height:32px}.detail span{float:none;display:block}}
@@ -36,11 +37,61 @@ footer a{margin-right:18px;font-size:15px}
 <div class="scene"><img src="lanterns.png" width="640" alt="PALBerry 自制的月夜行舟测试场景"></div>
 <a class="install" href="@MODULE@.jad">安装 @MODULE@ &nbsp; / &nbsp; Install</a>
 <div class="detail"><span>Bold 9900 &nbsp;·&nbsp; 640 × 480</span>v@VERSION@ &nbsp;·&nbsp; @SIZE@ KiB &nbsp;·&nbsp; JAD / COD</div>
-<h2>DOS 地图浏览测试版</h2>
-<p>用黑莓自带浏览器点击安装，确认应用名为 @MODULE@。安装包不含游戏资源。按 <kbd>P</kbd> 可先试运行帆船演示。</p>
-<p>首次使用时，在手机内置存储新建 <code>PALBerry</code> 文件夹，放入自备的 <code>PAL_DOS.zip</code>。在主界面按 <kbd>I</kbd> 导入，完成后按 <kbd>M</kbd> 打开地图。</p>
-<p><kbd>WASD</kbd> 移动视角，<kbd>B</kbd> 和 <kbd>N</kbd> 切换地图，<kbd>M</kbd> 返回。以后按 <kbd>U</kbd> 可再次打开此安装页。</p>
-<footer><a href="https://github.com/ZhouYou528/PALBerry">GitHub 源码</a><a href="https://github.com/ZhouYou528/PALBerry/releases/latest">Wi-Fi 离线包</a></footer>
+<h2>游戏数据包放在哪里？</h2>
+<p><code>Device/PALBerry/PAL_DOS.zip</code></p>
+<p>打开文件 → 文件夹 → 设备（Files → File Folders → Device）。在内置存储根目录新建或打开 <strong>PALBerry</strong> 文件夹，把自备的游戏数据包按上面的文件名放进去。<strong>不要解压</strong>，也不要放在存储卡或 Documents 里。</p>
+<p>按 <kbd>G</kbd> 直接进入游戏，允许读取文件。需要检查时，在启动游戏前按 <kbd>H → C → C</kbd>。更新应用时保留原数据包。</p>
+<h2>黑莓本机更新</h2>
+<p><strong>@VERSION@ 真机候选版</strong>　较 0.9.14 修正配乐循环时误报 S15，减少后续切图和入战时的静音。先按 <kbd>K</kbd> 手动存档，按 <kbd>M</kbd> 回到启动页。保留现有应用，选择覆盖安装。首次保存建议另选槽位。</p>
+<p><strong>备份和换机</strong>　更新后按 H → L，W/S 选槽。B 备份，R 恢复，P 上次副本，E 导出，I 导入。跨机请复制 Device / PALBerry / Save编号.pbs。恢复前按 A/D 选空的手动槽，Y 确认，进游戏再读档。自动档仅供读取。</p>
+<p><strong>机型适配</strong>　H → F → V 开关游戏性能监视，H → F → K 导出本机诊断报告。H → N 保留试走、地图、行船、性能和运算测试。H → C 检查资源或使用导入目录。</p>
+<p>若已安装版本号更高的测试包，应用内更新器不会提供降版。若系统拒绝覆盖或要求删除应用数据，请取消安装，勿卸载。</p>
+<p><strong>已安装 0.4.1 或更高版本</strong>，在启动页按 <kbd>U</kbd> 检查，有新版按 <kbd>D</kbd> 下载，看到 Ready to install 或“校验通过，可以安装”按 <kbd>I</kbd> 请求系统安装。安装包保留在内存，等待系统取完文件再退出。若未弹出安装框或报错，返回更新页按 <kbd>B</kbd>，在 127.0.0.1 本机页点击 Install。手动导出才需按 F 再按空格，可能出现文件权限提示。</p>
+<p><strong>从 0.3.0 或 0.4.0 升级</strong>，若连续询问文件权限或报 907，请先按 K 存档，M 返回启动页，Q 退出。用下方 <a href="#iphone">iPhone 中转</a>覆盖安装一次。请勿卸载。</p>
+<p>若已下载好 @VERSION@，从 Files → File Folders → Device → Documents → PALBerry-@VERSION@ 打开 PALBerry.jad。若旧更新页显示 Device，跳过 Documents。保留同目录的所有 COD。</p>
+<p>已是最新版时可按 <kbd>V</kbd> 下载校验，再按 <kbd>I</kbd> 测试安装入口。出现同版本确认框后请取消，无需重装。</p>
+<p><strong>从 0.2.8 至 0.2.10 升级</strong> 时若本机网页打不开，在旧更新器按 U、D，看到 Ready to install 后按 <kbd>F</kbd>。看到 Open JAD in Files 后按 Q 退出，从 Files → File Folders → Device → PALBerry-@VERSION@ → PALBerry.jad 覆盖安装。</p>
+<p><strong>旧版显示 907 Invalid COD</strong> 时先退出应用，打开 Files → File Folders → Device → PALBerry-目标版本号 → PALBerry.jad，不要反复下载。若仍失败，或想避开旧更新器的文件确认，请用下方 <a href="#iphone">iPhone 中转</a>覆盖安装一次。</p>
+<h2>安装与游戏操作</h2>
+<p><strong>已有 121.4 MB 资源包的玩家只需更新程序。</strong>　请保留原 ZIP 和存档。</p>
+<p>配乐正常循环时沿用当前播放器。播放器异常时会先重试一次分段播放。按 M 返回，按 H → Z 查看声音日志，按 D 查看循环次数和上次故障。WAV+ S15 表示已恢复分段播放，WAV S15 表示已转入整曲播放。</p>
+<p><strong>仅首次换包</strong>　请完全退出，将旧包备份到电脑。把新版单音源包直接复制到 <strong>Device/PALBerry/PAL_DOS.zip</strong>，不要解压。旧轻量包和双音源包都需要更换一次。程序更新不含游戏数据和音乐。</p>
+<p>启动时只预读每首录音开头约一秒。后续按需读取，换地图时沿用同一个文件连接。青山和竹简菜单单独补偿音量。按 <kbd>O</kbd> 进入声音设置，W/S 选择，A/D 调整，空格保存。</p>
+<p>按 <kbd>M</kbd> 回到启动页保存声音日志，按 <kbd>H → Z</kbd> 查看，A/D 翻页。HQ 表示随机读取，HQ seq 表示顺序读取并跳过未使用的页。首次打开资源时可能需要确认系统权限。</p>
+<p>新版更新页分行显示完整 HTTPS 地址、下载大小与进度。升级到本版时仍使用旧界面。</p>
+<p><strong>石像消散。</strong>仙灵岛靠近石像后按空格直接使用破天锤，或按 <kbd>F</kbd> 打开背包选中锤子。石像按怪物退场的节奏逐步变色消散，<kbd>X</kbd> 快进。</p>
+<p><strong>战斗日志、供电采样与自检。</strong> 启动页按 <kbd>H → D</kbd> 查看。按 <kbd>T</kbd> 自检，记下 Saved 后的数字，按 <kbd>Q</kbd> 退出。重开应用后在日志页核对 Read 后的数字，无需开战。遇到 INCOMPLETE 请拍下整页，按 <kbd>X</kbd> 返回。查看日志不改变声音设置。日志页按 <kbd>R</kbd> 重新记录下一场战斗。日志只存在手机上。9900 整机关机原因仍待确认，若再发生请停止测试并保留战前存档。更新只含程序，不含游戏资源和存档。</p>
+<p><strong>登岛后的操作</strong>　按 <kbd>F</kbd> 选物品，空格使用。灵珠按 <kbd>E</kbd> 装备。战斗中空格攻击，<kbd>J</kbd> 仙术，<kbd>F</kbd> 物品，<kbd>R</kbd> 自动普攻，<kbd>X</kbd> 停止自动普攻。按 <kbd>Z</kbd> 防御，<kbd>H</kbd> 合击，<kbd>T</kbd> 投掷，<kbd>P</kbd> 尝试逃跑。桌面模拟器已从新游戏走到结局并返回标题，9900 真机表现待验证。</p>
+<p>0.2.10 切到后台会暂停游戏和音乐。前台两分钟无操作，游戏会在剧情允许时暂停，按键可继续并执行操作。遇到 Application Resource Monitor 提示请按 OK 保留监控，留意提示中的版本和时间。</p>
+<p>从 PALBerry022 或 PALBerry023 切换时，按 <kbd>Q</kbd> 退出旧版，用本页或下方 iPhone 中转安装一次。原资源包保持不动。旧测试档留在旧应用中。</p>
+<p>从 0.2.4 开始应用名称固定为 <strong>PALBerry</strong>。已测试读取 0.9.14 存档。旧程序可能无法读取本版新存档，首次保存建议另选槽位。更新前按 K 存档，直接覆盖安装，不要卸载。系统要求时重启。</p>
+<p>完全退出后按 <kbd>G</kbd>，默认播放旋转标志和山水动画。空格跳过。缓存可用时，加载期间按空格可直接打开竹简菜单。W/S 选择，空格确认。游戏里按 O 重播片头。</p>
+<p>空格翻页，<kbd>X</kbd> 快进当前段落。起身后按住 S 出门，到走廊按住 A 找李大娘。接待苗人后按 B 查看 500 文。下楼找李大娘，到门口按空格与醉道士交谈。</p>
+<p>进大厅左侧的厨房，靠近李大娘按空格。到桌旁按空格端菜，上楼进客房送餐。拿到桂花酒后回到醉道士身边，按 <kbd>F</kbd> 选酒，空格使用。回厨房找李大娘，接到买虾的委托后有 550 文。</p>
+<p><strong>接着买虾存档玩。</strong> 出客栈后往东去渔港，靠近水生叔，再找张四。鱼嫂可以问，不必买到虾。回余杭时会自动触发报信。回客栈进李大娘的房间，找洪大夫，再和王小虎说话。往客栈大门走，见过苗人后检查背包，应该只有一把破天锤。再去码头找张四。在张四身旁再按一次空格上船。登岛后靠近石像，看到「空格 破石像」时按空格。也可按 F，背包会选中破天锤，再按空格使用。六座全部破除后走上莲花。</p>
+<p><strong>十里坡试战。</strong> 冷启动后在首页按 H → T 进入试走，按 E 到十里坡，按空格开战。W/S 选目标，空格攻击，X 逃跑。胜利会得到文钱，战败恢复到开战前。试战不会写主线自动档。</p>
+<p>登岛和部分关键事件结束时自动保存。<kbd>L</kbd> 从第一格按 W 选“自動”读档。<kbd>K</kbd> 另有三个手动存档位。当前档校验失败且有可用备份时，读档菜单显示“備份”。</p>
+<p>在游戏中按 <kbd>U / I</kbd> 调音量，<kbd>Y</kbd> 静音或恢复。百分比显示在顶部中央，最后一次调节后 1.2 秒消失。游戏中按 Q 无效。退出前请先存档，按 <kbd>M</kbd> 回启动页，再按 <kbd>Q</kbd> 退出。</p>
+<p>柴房木梯脚下按空格或 A 上楼，平台上按 A 进密道，D 下楼。回到卧房后按 W 走一步，再按空格返回。</p>
+<p>按 <kbd>G</kbd> 读取自己的资源。若首页显示 No DOS HQ，请检查 ZIP 是否为新版单音源包。未加载配乐仍可游玩。公开下载仅含程序和安装工具。</p>
+<p>0.2.4 和 0.2.5 显示 W1 Wi-Fi - Access denied 时按 <kbd>W</kbd>。如果 W2 也被拒绝，请用本页或下方的手机中转工具覆盖安装。旧版本只会连接 443。</p>
+<p>从 0.2.6 起在启动页按 <kbd>U</kbd> 通过 Wi-Fi 连接 8443（W3）。按 <kbd>W</kbd> 改用 443（W2），<kbd>R</kbd> 试系统 Wi-Fi 接口（W1）。按 <kbd>N</kbd> 改用蜂窝数据，需要可用网络和 APN。X 取消并返回。</p>
+<p>按 <kbd>B</kbd> 打开游戏菜单，<kbd>C</kbd> 查看人物与装备，<kbd>F</kbd> 打开背包。试走时空背包按空格直达水果摊。看到金色闪光后按 <kbd>P</kbd> 拾取，按 <kbd>X</kbd> 关闭提示，再按 <kbd>F</kbd> 确认物品。</p>
+<p>用 <kbd>WASD</kbd> 走动，空格互动，<kbd>X</kbd> 返回。<kbd>K</kbd> 存档，<kbd>L</kbd> 读档，<kbd>H</kbd> 查看按键。<kbd>T</kbd> 看剧情提示或在试走中换景，<kbd>V</kbd> 显示位置。离开前请手动存档。完整 DOS 包中的 VOC.MKF 提供战斗音效。</p>
+<details>
+<summary>第一次运行和地图浏览</summary>
+<p>安装包不含游戏数据。将自备的 DOS 资源压缩包（含 WOR16 字库）放在内置存储 <code>Device/PALBerry/PAL_DOS.zip</code>。按 <kbd>G</kbd> 直接加载完整包或精简包，或从资源管理按 <kbd>I</kbd> 导入后再按 <kbd>J</kbd> 进入。首次读取时可能弹出文件权限提示。</p>
+<p>按 <kbd>M</kbd> 返回主菜单，再按 <kbd>H → M</kbd> 浏览地图。浏览时用 <kbd>WASD</kbd> 平移，<kbd>B / N</kbd> 切换地图。没有数据时可按 <kbd>H → P</kbd> 试运行上图的自制帆船演示。</p>
+</details>
+<details id="iphone" open>
+<summary>9900 无法打开 HTTPS？用 iPhone 安装</summary>
+<p>两台手机连接同一可信家庭 Wi-Fi。在 iPhone 安装 <a href="https://apps.apple.com/ca/app/a-shell-mini/id1543537943">a-Shell mini</a>，在里面逐行运行以下两条命令。</p>
+<pre>curl -fsS https://palberry.berry-slug-3696.chatgpt.site/phone.py -o pal9900.py</pre>
+<pre>python3 pal9900.py</pre>
+<p>允许本地网络访问，保持 iPhone 亮屏并停留在应用内。在黑莓浏览器输入显示的完整 http 地址，选择 Install @MODULE@。安装完成后按 Ctrl+C 关闭，或等 10 分钟自动结束。</p>
+<p>此工具只提供公开的程序文件，包括所有 COD 分包，不分享 iPhone 上的其他文件。局域网 HTTP 没有加密，请仅在可信网络使用。使用中转安装时需要重新运行两条命令。<a href="phone.py">查看脚本</a></p>
+</details>
+<footer><a href="@MODULE@-WiFi.zip">Wi-Fi 安装包</a><a href="https://github.com/ZhouYou528/PALBerry">GitHub 仓库</a>@PREVIOUS@</footer>
 </main>
 </body>
 </html>

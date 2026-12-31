@@ -9,15 +9,24 @@ with tempfile.TemporaryDirectory() as d:
     with zipfile.ZipFile(testzip,'w') as z:
         z.writestr('synthetic.txt','synthetic test')
     for data in (None,testzip):
-        folder=root/'ota'/'release'
+        release=root/'ota'/'release'
+        version=(release/'VERSION').read_text().strip()
+        name= 'PALBerry'
+        with zipfile.ZipFile(release/(name+'-WiFi.zip')) as archive:
+            count=sum(p.endswith('.cod') for p in archive.namelist())
+            assert archive.testzip() is None and 1<=count<=25 and len(archive.namelist())==5+count
+            archive.extractall(d)
+        folder=Path(d)/name
         http,url=make_server('127.0.0.1',folder,data)
         t=threading.Thread(target=http.serve_forever,daemon=True)
         t.start()
         try:
             page=client.open(url.rstrip('/')).read()
             assert ('PAL_DOS.zip' in page.decode()) == bool(data)
+            if data:
+                assert b'Device/PALBerry/PAL_DOS.zip' in page and b'Press G' in page and b'Press I' not in page
             paths=[(p.name,p) for p in folder.glob('PALBerry*')]
-            assert len(paths)==3
+            assert len(paths)==2+count
             if data: paths.append(('PAL_DOS.zip',data))
             for name,p in paths:
                 req=client.open(url+name)

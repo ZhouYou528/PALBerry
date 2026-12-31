@@ -29,6 +29,11 @@ def make_server(ip, root, data=None, port=0):
         raise ValueError('Use --bind with a private IPv4 address on your home Wi-Fi.')
     jad, = root.glob('PALBerry*.jad')
     allowed = {jad.with_suffix(ext).name:jad.with_suffix(ext) for ext in ('.jad','.cod','.jar')}
+    count=sum(line.startswith('RIM-COD-URL') for line in jad.read_text().splitlines())
+    if not 1<=count<=25:raise ValueError("Invalid JAD")
+    for i in range(1,count):
+        key=jad.stem+'-'+str(i)+'.cod'
+        allowed[key]=root/key
     if not all(p.is_file() and not p.is_symlink() for p in allowed.values()):
         raise ValueError('The JAD, COD and JAR must be together.')
     if data is not None:
@@ -42,7 +47,9 @@ def make_server(ip, root, data=None, port=0):
             '<p><a href="{0}{1}">Install {2} (JAD)</a></p>'.format(prefix, jad.name, jad.stem))
     if data is not None:
         page += ('<p><a href="'+prefix+'PAL_DOS.zip">Download PAL_DOS.zip</a></p>'
-                 '<p>Save to Device / PALBerry / PAL_DOS.zip. Press I, then M.</p>')
+                 '<p>Save as <b>Device/PALBerry/PAL_DOS.zip</b>.</p>'
+                 '<p>Files &gt; File Folders &gt; Device (internal storage). Create the PALBerry folder if needed. '
+                 'Keep the ZIP intact. Do not use the SD card or Documents. Press G in PALBerry to play.</p>')
     page = (page+'</body></html>').encode()
 
     class Transfer(BaseHTTPRequestHandler):

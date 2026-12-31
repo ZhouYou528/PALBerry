@@ -17,13 +17,18 @@ public final class Bundle {
         void commit() throws IOException;
         void abort();
     }
+    // Only the game runtime can retain the last uncompressed music entry.
+    // A successful transfer passes ownership of the existing ZIP stream.
+    interface Tail {
+        void music(InputStream stream,int position,int length)throws IOException;
+    }
     // This defines the scope of the DOS data check, not the set of every
     // possible distribution. Audio, fonts and legacy saves are optional.
     private static final String[] DOS={
         "ABC.MKF","BALL.MKF","DATA.MKF","F.MKF","FBP.MKF","FIRE.MKF",
         "GOP.MKF","MAP.MKF","MGO.MKF","PAT.MKF","RGM.MKF","RNG.MKF",
         "SSS.MKF","M.MSG","WORD.DAT",
-        "MUS.MKF","MIDI.MKF","VOC.MKF","WOR16.ASC","WOR16.FON"
+        "VOC.MKF","WOR16.ASC","WOR16.FON"
     };
     private static final String[] SAMPLE={"TEST.MKF","CHECK.DAT"};
     private static final int[] CRC=new int[256];
@@ -42,18 +47,49 @@ public final class Bundle {
     private final String[] names;
     private final int required;
     private final Entry[] items;
+    int checksum(String name){
+        for(int i=0;i<n;i++)if(items[i].name.equals(name))return items[i].crc;
+        return 0;
+    }
     private final Inflate inflater=new Inflate();
     private final byte[] block=new byte[8192];
     private int n,total,cd,done,crc,bytes,tableSize,last,value;
     private OutputStream sink;
     private Entry current;
-    private boolean used;
+    private boolean used,accelerated;
+    // The same central-directory metadata identifies menu assets across installs.
+    int identity(){
+        int key=0x424d3031;
+        for(int i=0;i<n;i++){
+            Entry e=items[i];
+            key=31*(31*(31*key+e.name.hashCode())+e.crc)+e.raw;
+        }
+        return key;
+    }
+    boolean accelerate(){
+        try{accelerated=BBZip.supported();}
+        catch(NoClassDefFoundError absent){}
+        catch(RuntimeException unsupported){}
+        return accelerated;
+    }
 
+    static int checksum(byte[] data){
+        int x=-1;
+        for(int i=0;i<data.length;i++)x=CRC[(x^data[i])&255]^(x>>>8);
+        return ~x;
+    }
     public Bundle(Store store,boolean demo) {
         this.store=store;
         names=demo?SAMPLE:DOS;
         required=demo?2:15;
         items=new Entry[names.length];
+    }
+    // Read only the runtime entries, from the same validated archive as import.
+    Bundle(Store store,String[] play) {
+        this(store,play,play.length);
+    }
+    Bundle(Store store,String[] play,int minimum) {
+        this.store=store;names=play;required=minimum;items=new Entry[names.length];
     }
     public int files(){ return n; }
     public int bytes(){ return done; }
@@ -107,14 +143,14 @@ public final class Bundle {
         int len=i32(b,p+12), count=u16(b,p+10);
         need(i32(b,p+4)==0 && count==u16(b,p+8) && count<=2048,"Split or large ZIP");
         need(cd>=0 && len>=0 && cd+(long)len==size-tail+p,"Invalid ZIP directory");
-        b=null;
         byte[] h=new byte[46];
         boolean[] seen=new boolean[names.length];
         String dir=null;
         int consumed=0;
-        s=new DataInputStream(store.open());
+        boolean inTail=cd>=size-tail;
+        s=new DataInputStream(inTail?new ByteArrayInputStream(b,cd-(size-tail),len):store.open());
         try {
-            skip(s,cd);
+            if(!inTail)skip(s,cd);
             for(int j=0;j<count;j++) {
                 s.readFully(h);
                 need(i32(h,0)==0x02014b50 && u16(h,34)==0,"Bad ZIP record");
@@ -140,10 +176,12 @@ public final class Bundle {
                 e.crc=i32(h,16); e.packed=i32(h,20); e.raw=i32(h,24); e.pos=i32(h,42);
                 need((e.flags&~0x080e)==0,"Encrypted or unsupported ZIP");
                 need(e.method==8 || (e.method==0 && e.packed==e.raw),"Use Store or Deflate");
-                need(e.raw>0 && e.raw<=32*1024*1024 && e.packed>0 && e.pos>=0
-                    && e.pos+30L+e.packed<=cd, "Bad entry size "+leaf);
-                total+=e.raw;
-                need(total<=64*1024*1024,"Data exceeds 64 MiB");
+                boolean bank=store instanceof Tail && leaf.equals("PBHQ.DAT");
+                need(!bank || e.method==0,"Music entry must be stored");
+                need(e.raw>0 && e.raw<=(bank?112:32)*1024*1024 && e.packed>0 && e.pos>=0
+                    && e.pos+30L+e.packed<=cd,"Bad entry size "+leaf);
+                if(!bank)total+=e.raw;
+                need(total<=64*1024*1024,"Data exceeds budget");
                 int k=n++;
                 while(k>0 && items[k-1].pos>e.pos){items[k]=items[k-1];k--;}
                 items[k]=e;
@@ -174,7 +212,8 @@ public final class Bundle {
             }
         }
         int x=crc;
-        for(int i=0;i<len;i++) x=CRC[(x^data[i])&255]^(x>>>8);
+        if(accelerated)x=BBZip.checksum(x,data,len);
+        else for(int i=0;i<len;i++) x=CRC[(x^data[i])&255]^(x>>>8);
         crc=x;
         sink.write(data,0,len);
         bytes+=len; done+=len;
@@ -182,7 +221,9 @@ public final class Bundle {
     }
 
     private void extract() throws IOException {
-        DataInputStream s=new DataInputStream(store.open());
+        InputStream input=store.open();
+        DataInputStream s=new DataInputStream(input);
+        boolean retained=false;
         int offset=0;
         byte[] h=new byte[30];
         try {
@@ -198,6 +239,12 @@ public final class Bundle {
                 need(e.pos+30L+nn+extra+e.packed<=(i+1<n?items[i+1].pos:cd),"Overlapping data");
                 offset=e.pos+30+nn+extra+e.packed;
                 skip(s,extra);
+                if(store instanceof Tail && e.name.equals("PBHQ.DAT")){
+                    need(i==n-1 && offset==cd && (e.flags&8)==0,"Music must be last");
+                    ((Tail)store).music(input,offset-e.raw,e.raw);
+                    retained=true;
+                    return;
+                }
                 crc=-1; bytes=last=value=0;
                 tableSize=e.name.endsWith(".MKF")?0:-1;
                 sink=store.create(e.name);
@@ -208,12 +255,13 @@ public final class Bundle {
                             int part=Math.min(block.length,remain);
                             s.readFully(block,0,part); push(block,part); remain-=part;
                         }
-                    } else inflater.decode(s,this,e.packed,e.raw);
+                    } else if(accelerated)BBZip.extract(s,this,e.packed,e.raw,block);
+                    else inflater.decode(s,this,e.packed,e.raw);
                     need(bytes==e.raw && ~crc==e.crc,"CRC mismatch "+e.name);
                     need(tableSize!=0,"Short MKF "+e.name);
                 } finally { sink.close(); sink=null; }
             }
-        } finally { s.close(); }
+        } finally { if(!retained)s.close(); }
     }
 
     public void run() throws IOException {

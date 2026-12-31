@@ -40,6 +40,9 @@ final class Inflate {
     // Canonical Huffman tree organised by bit length, without pointer allocation.
     private static final class Tree {
         final int[] sizes = new int[16], symbols = new int[288], offset = new int[16];
+        // The wire order is least significant bit first. Longer codes and
+        // buffer boundaries still use the fully checked bit reader.
+        final int[] fast=new int[512];
         void build(int[] lengths, int first, int size, boolean codes) throws IOException {
             int i;
             for (i=0;i<16;i++) sizes[i]=0;
@@ -56,9 +59,30 @@ final class Inflate {
                 int len=lengths[first+i];
                 if(len!=0) symbols[offset[len]++]=i;
             }
+            for(i=0;i<512;i++)fast[i]=0;
+            int code=0,k=0;
+            for(int len=1;len<=9;len++){
+                code<<=1;
+                for(int j=0;j<sizes[len];j++,code++){
+                    int mirror=0,v=code;
+                    for(int r=0;r<len;r++){mirror=(mirror<<1)|(v&1);v>>>=1;}
+                    int pair=(symbols[k++]<<4)|len;
+                    for(int x=mirror;x<512;x+=1<<len)fast[x]=pair;
+                }
+            }
         }
     }
     private int symbol(Tree t) throws IOException {
+        if(nb<9 && pos+1<end){
+            bits|=((in[pos]&255)|((in[pos+1]&255)<<8))<<nb;
+            pos+=2;nb+=16;
+        }
+        if(nb>=9){
+            int pair=t.fast[bits&511];
+            if(pair!=0){
+                int n=pair&15;bits>>>=n;nb-=n;return pair>>>4;
+            }
+        }
         int index=0, code=0;
         for (int len=1;len<16;len++) {
             code=(code<<1)|read(1);
@@ -115,7 +139,7 @@ final class Inflate {
             int type=read(2);
             check(type!=3);
             if(type==0) {
-                bits=nb=0;
+                bits>>>=nb&7;nb-=nb&7;
                 int len=read(16);
                 check((len^read(16))==65535);
                 while(len-->0) put(read(8));
@@ -133,12 +157,17 @@ final class Inflate {
                     int d=symbol(dist);
                     check(d<30);
                     int back=DIST[d]+read(d<4?0:(d>>1)-1);
-                    check(back<=count);
-                    while(n-->0) put(ring[(count-back)&32767]);
+                    check(back<=count && n<=expected-count);
+                    int start=count&32767,src=(count-back)&32767;
+                    if(start+n<=32768 && src+n<=32768 && n<=back){
+                        System.arraycopy(ring,src,ring,start,n);
+                        count+=n;
+                        if((count&32767)==0)out.push(ring,32768);
+                    }else while(n-->0)put(ring[(count-back)&32767]);
                 }
             }
         } while (!last);
-        check(count==plain && left==0 && pos==end);
+        check(count==plain && left==0 && pos==end && nb<8);
         if((count&32767)!=0) out.push(ring,count&32767);
         source=null;
         out=null;
